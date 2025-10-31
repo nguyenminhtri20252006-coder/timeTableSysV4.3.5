@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top" />
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <title>Bảng Điều Khiển</title>
+    <script
+      type="text/javascript"
+      src="https://www.gstatic.com/charts/loader.js"
+    ></script>
+    <style>
+      :root {
+        --primary-color: #4285f4;
+        --background-color: #f0f2f5;
+        --card-background: #ffffff;
+        --text-color: #202124;
+        --text-light: #5f6368;
+        --border-color: #dadce0;
+        --success-color: #1a73e8;
+        --danger-color: #d93025;
+        --warning-color: #f9ab00;
+        --disabled-bg: #f1f3f4;
+        --disabled-text: #80868b;
+      }
+      body {
+        margin: 0;
+        padding: 15px 15px 80px 15px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        background-color: var(--background-color);
+        color: var(--text-color);
+        -webkit-tap-highlight-color: transparent;
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 60px;
+        background-color: var(--card-background);
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.08);
+        border-top: 1px solid var(--border-color);
+      }
+      .nav-button {
+        background: none;
+        border: none;
+        color: var(--text-light);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-size: 12px;
+        cursor: pointer;
+        padding: 5px 10px;
+        transition: color 0.2s;
+        width: 33.3%;
+      }
+      .nav-button.active {
+        color: var(--primary-color);
+      }
+      .nav-button .icon {
+        font-size: 24px;
+      }
+      .card {
+        background-color: var(--card-background);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 15px;
+        border: 1px solid var(--border-color);
+      }
+      .btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        color: white;
+        margin-top: 10px;
+        transition: background-color 0.2s, opacity 0.2s, transform 0.1s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-sizing: border-box;
+      }
+      .btn:active {
+        transform: scale(0.98);
+      }
+      .btn:disabled {
+        background-color: var(--disabled-bg);
+        color: var(--disabled-text);
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+      .btn-primary {
+        background-color: var(--success-color);
+      }
+      .btn-danger {
+        background-color: var(--danger-color);
+      }
+      .toast {
+        position: fixed;
+        bottom: 80px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: rgba(32, 33, 36, 0.9);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 25px;
+        z-index: 10001;
+        opacity: 0;
+        transition: all 0.3s;
+        pointer-events: none;
+        font-size: 14px;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(-10px);
+      }
+
+      /* --- Remote Control Styles --- */
+      .remote-control {
+        padding: 20px;
+        border-radius: 18px;
+      }
+      .status-display {
+        background-color: #e8f0fe;
+        color: #1967d2;
+        border-radius: 8px;
+        padding: 10px 12px;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 20px;
+        line-height: 1.4;
+      }
+      .status-display-processing {
+        background-color: #fef7e0;
+        color: #b06000;
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0% {
+          background-color: #fef7e0;
+        }
+        50% {
+          background-color: #fde293;
+        }
+        100% {
+          background-color: #fef7e0;
+        }
+      }
+      .status-display-error {
+        background-color: #fce8e6;
+        color: #c5221f;
+      }
+      .btn-main-action {
+        padding: 16px;
+        font-size: 18px;
+        font-weight: 600;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      .function-grid {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 15px;
+        align-items: center;
+        margin-top: 20px;
+      }
+      .function-label {
+        font-size: 16px;
+        font-weight: 500;
+      }
+      .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 28px;
+      }
+      .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: 0.4s;
+        border-radius: 28px;
+      }
+      .slider:before {
+        position: absolute;
+        content: "";
+        height: 20px;
+        width: 20px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: 0.4s;
+        border-radius: 50%;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      }
+      input:checked + .slider {
+        background-color: var(--success-color);
+      }
+      input:checked + .slider:before {
+        transform: translateX(22px);
+      }
+      input:disabled + .slider {
+        background-color: var(--disabled-bg);
+        cursor: not-allowed;
+      }
+      .btn-secondary {
+        background-color: #e8eaed;
+        color: var(--text-color);
+        font-weight: 500;
+      }
+
+      /* --- Modal Styles --- */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 3000;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .modal-overlay.show {
+        display: flex;
+        opacity: 1;
+      }
+      .modal-content {
+        background-color: white;
+        padding: 24px;
+        border-radius: 12px;
+        max-width: 90%;
+        width: 350px;
+        box-sizing: border-box;
+        transform: scale(0.9);
+        transition: transform 0.3s;
+      }
+      .modal-overlay.show .modal-content {
+        transform: scale(1);
+      }
+      .modal-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 15px 0;
+      }
+      .modal-body ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .modal-body li {
+        padding: 14px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        font-weight: 500;
+      }
+      .modal-body li:not(:last-child) {
+        margin-bottom: 8px;
+      }
+      .modal-body li:hover {
+        background-color: #f1f3f4;
+      }
+      .modal-body li[data-option="shutdown"] {
+        color: var(--danger-color);
+      }
+      .date-picker-container {
+        padding: 15px 5px;
+        border-top: 1px solid var(--border-color);
+        margin-top: 10px;
+      }
+      .date-picker-container input {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        box-sizing: border-box;
+        border-radius: 6px;
+        border: 1px solid var(--border-color);
+        font-size: 16px;
+      }
+
+      /* --- Settings Styles --- */
+      .form-group {
+        margin-bottom: 15px;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 500;
+      }
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        box-sizing: border-box;
+        font-size: 16px;
+        font-family: inherit;
+      }
+      .form-group textarea {
+        resize: vertical;
+      }
+
+      /* --- Dashboard Styles --- */
+      .loader {
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid var(--primary-color);
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      .chart-container {
+        width: 100%;
+        min-height: 350px;
+        margin-bottom: 20px;
+        position: relative;
+      }
+      .card-title {
+        margin-top: 0;
+        font-size: 18px;
+      }
+
+      /* --- Attendance Grid Styles --- */
+      .attendance-grid-container {
+        margin-bottom: 20px;
+      }
+      .attendance-grid-subject {
+        font-weight: 500;
+        margin-bottom: 8px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .attendance-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-bottom: 8px;
+      }
+      .grid-cell {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        border: 1px solid #ccc;
+        position: relative;
+      }
+      .grid-cell-present {
+        background-color: #1e8e3e;
+        border-color: #1e8e3e;
+      }
+      .grid-cell-absent {
+        background-color: #d93025;
+        border-color: #d93025;
+      }
+      .grid-cell-unchecked {
+        background-color: #f1f3f4;
+      }
+      .grid-cell-future {
+        background-color: #e8f0fe;
+        border-color: #1a73e8;
+      }
+      .tooltip {
+        visibility: hidden;
+        width: 160px;
+        background-color: #333;
+        color: #fff;
+        text-align: center;
+        border-radius: 6px;
+        padding: 5px 0;
+        position: absolute;
+        z-index: 1;
+        bottom: 125%;
+        left: 50%;
+        margin-left: -80px;
+        opacity: 0;
+        transition: opacity 0.3s;
+        font-size: 12px;
+      }
+      .grid-cell:hover .tooltip {
+        visibility: visible;
+        opacity: 1;
+      }
+      .attendance-summary {
+        font-size: 12px;
+        color: var(--text-light);
+        margin-top: 5px;
+        text-align: left;
+      }
+
+      /* --- Weekly Chart Controls --- */
+      .chart-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .chart-controls button {
+        background-color: #e8f0fe;
+        color: var(--primary-color);
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      #week-display {
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="main-content">
+      <div id="controls-content" class="tab-content active">
+        <div class="card remote-control">
+          <div id="status-display" class="status-display">
+            Đang tải trạng thái...
+          </div>
+          <div
+            id="system-log-container"
+            style="
+              background-color: #202124;
+              color: #e8eaed;
+              border-radius: 8px;
+              padding: 10px;
+              font-family: monospace;
+              font-size: 12px;
+              min-height: 80px;
+              max-height: 240px;
+              overflow: auto;
+              white-space: pre-wrap;
+              margin-top: 15px;
+              display: none;
+              line-height: 1.5;
+            "
+          ></div>
+          <button
+            id="btn-initialize"
+            class="btn btn-primary btn-main-action"
+            style="display: none"
+          >
+            🚀 Khởi tạo Hệ thống
+          </button>
+          <div id="main-controls" style="display: none">
+            <button
+              id="btn-manual-sync"
+              class="btn btn-primary btn-main-action"
+            >
+              🔄 Cập nhật Nhanh
+            </button>
+            <div class="function-grid">
+              <span class="function-label">Đồng bộ Tự động</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="toggle-autosync" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <button id="btn-advanced" class="btn btn-secondary">
+              ⚙️ Nâng cao...
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="dashboard-content" class="tab-content">
+        <div
+          id="dashboard-loader"
+          class="loader"
+          style="margin: 40px auto"
+        ></div>
+        <div id="dashboard-main" style="display: none">
+          <div class="card">
+            <h3 class="card-title">Báo cáo Chuyên cần</h3>
+            <div id="attendance-grid-container"></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Phân bổ Lịch học</h3>
+            <div class="chart-controls">
+              <button id="btn-prev-week">&lt; Tuần trước</button>
+              <span id="week-display"></span>
+              <button id="btn-next-week">Tuần sau &gt;</button>
+            </div>
+            <button
+              id="btn-today"
+              class="btn btn-secondary"
+              style="
+                width: auto;
+                padding: 5px 15px;
+                margin: 0 auto 10px auto;
+                display: block;
+                font-size: 14px;
+              "
+            >
+              Về tuần này
+            </button>
+            <div id="time_chart_div" class="chart-container"></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Phân bổ theo Cơ sở</h3>
+            <div id="location_chart_div" class="chart-container"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="settings-content" class="tab-content">
+        <div
+          id="settings-loader"
+          class="loader"
+          style="margin: 40px auto"
+        ></div>
+        <div id="settings-main" style="display: none">
+          <div class="card">
+            <h3 class="card-title">Cấu hình Cơ bản</h3>
+            <div class="form-group">
+              <label for="studentId">Mã số sinh viên (*)</label>
+              <input type="text" id="studentId" placeholder="VD: 12xxxxxxx" />
+            </div>
+            <div class="form-group">
+              <label for="email">Email nhận thông báo (*)</label>
+              <input
+                type="email"
+                id="email"
+                placeholder="VD: example@gmail.com"
+              />
+            </div>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Tự động hóa & Hiệu suất</h3>
+            <div class="form-group">
+              <label for="syncStartDate">Ngày bắt đầu Sync/Reset</label>
+              <input type="date" id="syncStartDate" />
+              <p style="font-size: 12px; color: #757575; margin-top: 5px">
+                Để trống sẽ lấy ngày hiện tại.
+              </p>
+            </div>
+            <div class="form-group">
+              <label>Thời điểm Đồng bộ Tự động</label>
+              <div style="display: flex; gap: 10px">
+                <input type="time" id="syncTime1" style="flex: 1" step="900" />
+                <input type="time" id="syncTime2" style="flex: 1" step="900" />
+                <input type="time" id="syncTime3" style="flex: 1" step="900" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="eventBatchSize">Số sự kiện xử lý mỗi lô</label>
+              <input type="number" id="eventBatchSize" placeholder="VD: 40" />
+            </div>
+            <div class="form-group">
+              <label for="batchDelayMinutes">Độ trễ giữa các lô (phút)</label>
+              <input type="number" id="batchDelayMinutes" placeholder="VD: 2" />
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Cấu hình AI (Gemini)</h3>
+            <div class="form-group">
+              <label for="geminiApiKey">Gemini API Key</label>
+              <input type="password" id="geminiApiKey" />
+            </div>
+            <div class="form-group">
+              <label for="geminiTone">Phong cách Tóm tắt</label>
+              <select id="geminiTone">
+                <option value="Chi tiết">Chi tiết</option>
+                <option value="Ngắn gọn">Ngắn gọn</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="geminiCustomPrompt">Yêu cầu Tùy chỉnh cho AI</label>
+              <textarea
+                id="geminiCustomPrompt"
+                rows="3"
+                placeholder="VD: Hãy viết một cách hài hước..."
+              ></textarea>
+            </div>
+          </div>
+          <button id="btn-save-settings" class="btn btn-primary">
+            💾 Lưu Cài đặt
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sync-options-modal" class="modal-overlay">
+      <div class="modal-content">
+        <h3 class="modal-title">Tùy chọn Cập nhật Nhanh</h3>
+        <div class="modal-body">
+          <ul>
+            <li data-option="today">Đồng bộ từ hôm nay</li>
+            <li data-option="settings">Dùng ngày trong cài đặt</li>
+            <li data-option="custom">Tùy chỉnh ngày...</li>
+          </ul>
+          <div class="date-picker-container" style="display: none">
+            <label for="custom-sync-date">Chọn ngày bắt đầu:</label>
+            <input type="date" id="custom-sync-date" />
+            <button id="btn-run-custom-sync" class="btn btn-primary">
+              Chạy
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="advanced-options-modal" class="modal-overlay">
+      <div class="modal-content">
+        <h3 class="modal-title">Hành động Nâng cao</h3>
+        <div class="modal-body">
+          <ul>
+            <li data-option="repair">🛠️ Sửa lỗi liên kết Calendar</li>
+            <li data-option="backup">💾 Sao lưu Dữ liệu</li>
+            <li data-option="reset">🔄 Reset Hệ thống</li>
+            <li data-option="shutdown">🔴 Tắt Hệ thống & Xóa dữ liệu</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-button active" onclick="switchTab('controls')">
+        <span class="icon">🕹️</span>Điều khiển
+      </button>
+      <button class="nav-button" onclick="switchTab('dashboard')">
+        <span class="icon">📊</span>Báo cáo
+      </button>
+      <button class="nav-button" onclick="switchTab('settings')">
+        <span class="icon">⚙️</span>Cài đặt
+      </button>
+    </nav>
+    <div id="toast" class="toast"></div>
+
+    <script>
+      google.charts.load("current", { packages: ["corechart", "bar"] });
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const dom = {
+          toast: document.getElementById("toast"),
+          navButtons: document.querySelectorAll(".nav-button"),
+          tabContents: document.querySelectorAll(".tab-content"),
+          statusDisplay: document.getElementById("status-display"),
+          logContainer: document.getElementById("system-log-container"),
+          initializeBtn: document.getElementById("btn-initialize"),
+          mainControlsContainer: document.getElementById("main-controls"),
+          manualSyncBtn: document.getElementById("btn-manual-sync"),
+          autosyncToggle: document.getElementById("toggle-autosync"),
+          advancedBtn: document.getElementById("btn-advanced"),
+          syncOptionsModal: document.getElementById("sync-options-modal"),
+          syncDatePickerContainer: document.querySelector(
+            ".date-picker-container",
+          ),
+          customSyncDateField: document.getElementById("custom-sync-date"),
+          runCustomSyncBtn: document.getElementById("btn-run-custom-sync"),
+          advancedOptionsModal: document.getElementById(
+            "advanced-options-modal",
+          ),
+          saveSettingsBtn: document.getElementById("btn-save-settings"),
+          settingsLoader: document.getElementById("settings-loader"),
+          settingsMain: document.getElementById("settings-main"),
+          settingsInputs: {
+            studentId: document.getElementById("studentId"),
+            email: document.getElementById("email"),
+            syncStartDate: document.getElementById("syncStartDate"),
+            syncTime1: document.getElementById("syncTime1"),
+            syncTime2: document.getElementById("syncTime2"),
+            syncTime3: document.getElementById("syncTime3"),
+            eventBatchSize: document.getElementById("eventBatchSize"),
+            batchDelayMinutes: document.getElementById("batchDelayMinutes"),
+            geminiApiKey: document.getElementById("geminiApiKey"),
+            geminiTone: document.getElementById("geminiTone"),
+            geminiCustomPrompt: document.getElementById("geminiCustomPrompt"),
+          },
+          dashboard: {
+            loader: document.getElementById("dashboard-loader"),
+            main: document.getElementById("dashboard-main"),
+            attendanceContainer: document.getElementById(
+              "attendance-grid-container",
+            ),
+            timeChartDiv: document.getElementById("time_chart_div"),
+            locationChartDiv: document.getElementById("location_chart_div"),
+            prevWeekBtn: document.getElementById("btn-prev-week"),
+            nextWeekBtn: document.getElementById("btn-next-week"),
+            todayBtn: document.getElementById("btn-today"),
+            weekDisplay: document.getElementById("week-display"),
+          },
+        };
+
+        let chartsLoaded = false;
+        google.charts.setOnLoadCallback(() => {
+          chartsLoaded = true;
+        });
+        let toastTimeout;
+        let dashboardDataCache = null;
+        let settingsDataCache = null;
+        let currentWeekStartDate = getStartOfWeek(new Date());
+        let dashboardRendered = false;
+        let currentSystemStatus = {};
+        let isUserActionRunning = false;
+
+        const handleFailure = (err) => {
+          showToast("Lỗi: " + err.message);
+          isUserActionRunning = false;
+          refreshData();
+        };
+
+        const showToast = (message) => {
+          dom.toast.textContent = message;
+          dom.toast.classList.add("show");
+          clearTimeout(toastTimeout);
+          toastTimeout = setTimeout(
+            () => dom.toast.classList.remove("show"),
+            3000,
+          );
+        };
+
+        const switchTab = (tabName) => {
+          dom.tabContents.forEach((c) => c.classList.remove("active"));
+          dom.navButtons.forEach((b) => b.classList.remove("active"));
+          document.getElementById(tabName + "-content").classList.add("active");
+          document
+            .querySelector(`.nav-button[onclick="switchTab('${tabName}')"]`)
+            .classList.add("active");
+
+          if (tabName === "dashboard" && !dashboardRendered)
+            preFetchDashboardData();
+          if (tabName === "settings" && !settingsDataCache)
+            preFetchSettingsData();
+        };
+        window.switchTab = switchTab;
+
+        const toggleModal = (modal, show) =>
+          modal.classList.toggle("show", show);
+
+        const renderUI = (status) => {
+          currentSystemStatus = status;
+          const {
+            isInitialized,
+            isAutoSyncActive,
+            systemState,
+            statusMessage,
+            isConfigured,
+          } = status;
+          dom.statusDisplay.className = "status-display";
+          if (systemState === "PROCESSING") {
+            dom.statusDisplay.classList.add("status-display-processing");
+            dom.statusDisplay.textContent =
+              statusMessage || "Hệ thống đang xử lý...";
+          } else if (systemState === "RESOURCE_ERROR") {
+            dom.statusDisplay.classList.add("status-display-error");
+            dom.statusDisplay.textContent =
+              "Lỗi Tài nguyên! Vui lòng Reset hoặc Tắt hệ thống.";
+          } else {
+            dom.statusDisplay.textContent = !isConfigured
+              ? "Vui lòng nhập MSSV và Email trong Cài đặt."
+              : isInitialized
+              ? "Hệ thống sẵn sàng"
+              : "Hệ thống chưa được khởi tạo";
+          }
+          const canInitialize = !isInitialized && isConfigured;
+          const showMainControls = isInitialized && isConfigured;
+          dom.initializeBtn.style.display = canInitialize ? "flex" : "none";
+          dom.mainControlsContainer.style.display = showMainControls
+            ? "block"
+            : "none";
+          const isActionable = systemState === "IDLE";
+          [
+            dom.initializeBtn,
+            dom.manualSyncBtn,
+            dom.autosyncToggle,
+            dom.saveSettingsBtn,
+          ].forEach((el) => (el.disabled = !isActionable));
+          dom.advancedBtn.disabled = false;
+          dom.autosyncToggle.checked = isAutoSyncActive;
+        };
+
+        const renderLogs = (logs) => {
+          if (!logs || logs.length === 0) {
+            dom.logContainer.style.display = "none";
+            return;
+          }
+          dom.logContainer.style.display = "block";
+          dom.logContainer.innerHTML = logs
+            .reverse()
+            .map((log) => {
+              const time = new Date(log.timestamp).toLocaleTimeString("vi-VN");
+              return `<div><span style="color: #9aa0a6;">[${time}]</span> ${log.message}</div>`;
+            })
+            .join("");
+          dom.logContainer.scrollTop = dom.logContainer.scrollHeight;
+        };
+
+        function getStartOfWeek(d) {
+          d = new Date(d);
+          const day = d.getDay();
+          const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+          d.setHours(0, 0, 0, 0);
+          return new Date(d.setDate(diff));
+        }
+
+        const preFetchDashboardData = () => {
+          if (dashboardDataCache) {
+            renderDashboard();
+            return;
+          }
+          google.script.run
+            .withSuccessHandler((response) => {
+              if (response.error) {
+                handleDashboardFailure({ message: response.error });
+                return;
+              }
+              dashboardDataCache = response;
+              renderDashboard();
+            })
+            .withFailureHandler(handleDashboardFailure)
+            .controllers_Main_getReportData();
+        };
+
+        const preFetchSettingsData = () => {
+          if (settingsDataCache) {
+            renderSettings();
+            return;
+          }
+          google.script.run
+            .withSuccessHandler((response) => {
+              settingsDataCache = response;
+              renderSettings();
+            })
+            .withFailureHandler((err) => {
+              dom.settingsLoader.style.display = "none";
+              dom.settingsMain.innerHTML = `<p style="text-align:center; color: var(--danger-color);">Không thể tải cài đặt.</p>`;
+              handleFailure(err);
+            })
+            .controllers_Main_getSettings();
+        };
+
+        const handleDashboardFailure = (err) => {
+          dom.dashboard.loader.style.display = "none";
+          dom.dashboard.main.style.display = "block";
+          dom.dashboard.main.innerHTML = `<p style="text-align: center; color: var(--danger-color);">Không thể tải dữ liệu Báo cáo: ${err.message}</p>`;
+        };
+
+        const renderDashboard = () => {
+          if (dashboardDataCache) {
+            dom.dashboard.loader.style.display = "none";
+            dom.dashboard.main.style.display = "block";
+            drawCharts(dashboardDataCache);
+            dashboardRendered = true;
+          } else {
+            dom.dashboard.loader.style.display = "block";
+            dom.dashboard.main.style.display = "none";
+          }
+        };
+
+        const renderSettings = () => {
+          if (settingsDataCache) {
+            dom.settingsLoader.style.display = "none";
+            dom.settingsMain.style.display = "block";
+            Object.keys(dom.settingsInputs).forEach((key) => {
+              if (dom.settingsInputs[key])
+                dom.settingsInputs[key].value = settingsDataCache[key] || "";
+            });
+          } else {
+            dom.settingsLoader.style.display = "block";
+            dom.settingsMain.style.display = "none";
+          }
+        };
+
+        const drawCharts = (data) => {
+          if (!chartsLoaded) {
+            setTimeout(() => drawCharts(data), 200);
+            return;
+          }
+          if (data.error) {
+            handleDashboardFailure({ message: data.error });
+            return;
+          }
+          drawAttendanceGrid(data.attendanceData);
+          drawWeeklyTimeChart(data.timeChartData, currentWeekStartDate);
+          drawLocationChart(data.locationChartData);
+        };
+
+        const drawAttendanceGrid = (data) => {
+          const container = dom.dashboard.attendanceContainer;
+          container.innerHTML = "";
+          if (!data || data.length === 0) {
+            container.innerHTML =
+              '<p style="font-size: 14px; color: var(--text-light);">Chưa có dữ liệu chuyên cần.</p>';
+            return;
+          }
+          const now = new Date();
+          data.forEach(([subject, stats]) => {
+            const { total, present, absent, unchecked, events } = stats;
+            const presentRate =
+              total > 0 ? ((present / total) * 100).toFixed(0) : 0;
+
+            let gridHtml = '<div class="attendance-grid">';
+            events.forEach((event) => {
+              let cellClass = "grid-cell-unchecked";
+              const eventDate = new Date(event.ThoiGianBD);
+              if (event.daCheckIn === true || event.daCheckIn === "true")
+                cellClass = "grid-cell-present";
+              else if (event.daCheckIn === false || event.daCheckIn === "false")
+                cellClass = "grid-cell-absent";
+              else if (eventDate > now) cellClass = "grid-cell-future";
+
+              const tooltipText = `${eventDate.toLocaleDateString(
+                "vi-VN",
+              )} ${eventDate.toLocaleTimeString("vi-VN", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })} - ${event.TenPhong}`;
+              gridHtml += `<div class="grid-cell ${cellClass}"><span class="tooltip">${tooltipText}</span></div>`;
+            });
+            gridHtml += "</div>";
+
+            const summaryHtml = `<div class="attendance-summary">
+                    <b>${presentRate}%</b> có mặt (${present}/${total}) | Vắng: ${absent} | Chưa điểm danh: ${unchecked}
+                </div>`;
+
+            container.innerHTML += `<div class="attendance-grid-container">
+                    <div class="attendance-grid-subject">${subject}</div>
+                    ${gridHtml}
+                    ${summaryHtml}
+                </div>`;
+          });
+        };
+
+        const drawWeeklyTimeChart = (data, startDate) => {
+          const start = new Date(startDate);
+          const end = new Date(start);
+          end.setDate(start.getDate() + 6);
+          dom.dashboard.weekDisplay.textContent = `${start.toLocaleDateString(
+            "vi-VN",
+            { day: "2-digit", month: "2-digit" },
+          )} - ${end.toLocaleDateString("vi-VN", {
+            day: "2-digit",
+            month: "2-digit",
+          })}`;
+
+          const chartData = google.visualization.arrayToDataTable(data);
+          const options = {
+            legend: { position: "none" },
+            vAxis: {
+              title: "Số buổi",
+              viewWindow: { min: 0 },
+              gridlines: { count: -1 },
+            },
+            hAxis: { title: "Ngày trong tuần" },
+            backgroundColor: "transparent",
+          };
+          const chart = new google.visualization.ColumnChart(
+            dom.dashboard.timeChartDiv,
+          );
+          chart.draw(chartData, options);
+        };
+
+        const drawLocationChart = (data) => {
+          const chartData = google.visualization.arrayToDataTable(data);
+          const chart = new google.visualization.PieChart(
+            dom.dashboard.locationChartDiv,
+          );
+          chart.draw(chartData, {
+            title: "Phân bổ theo Cơ sở",
+            is3D: true,
+            backgroundColor: "transparent",
+          });
+        };
+
+        // *** FIX: VIẾT LẠI HOÀN TOÀN LOGIC NÀY ***
+        // Hàm mới: Tính toán dữ liệu tuần tại client TỪ CACHE
+        const _calculateWeeklyDataFromCache = (startDate) => {
+            if (!dashboardDataCache || !dashboardDataCache.fullScheduleData) {
+                return [["Ngày", "Số buổi học"]];
+            }
+            
+            const allData = dashboardDataCache.fullScheduleData;
+            // Tên cột đã được rút gọn ở server (CN, T2, T3...)
+            const timeData = { "CN": 0, "T2": 0, "T3": 0, "T4": 0, "T5": 0, "T6": 0, "T7": 0 };
+            const start = new Date(startDate);
+            start.setHours(0, 0, 0, 0);
+            const end = new Date(start);
+            end.setDate(start.getDate() + 7); // Lấy 7 ngày
+            
+            const weekData = allData.filter(event => {
+                const eventDate = new Date(event.ThoiGianBD);
+                return eventDate >= start && eventDate < end;
+            });
+
+            weekData.forEach((event) => {
+                // new Date(event.ThoiGianBD).getDay() trả về 0-6 (CN-T7)
+                const dayIndex = new Date(event.ThoiGianBD).getDay();
+                const dayKey = Object.keys(timeData)[dayIndex];
+                timeData[dayKey]++;
+            });
+
+            return [["Ngày", "Số buổi học"], ...Object.entries(timeData)];
+        }
+
+        // Hàm cũ: fetchAndDrawWeeklyChart
+        // *** FIX: VIẾT LẠI ĐỂ DÙNG CACHE, KHÔNG GỌI SERVER ***
+        const fetchAndDrawWeeklyChart = (startDate) => {
+            dom.dashboard.timeChartDiv.style.opacity = 0.5; // Hiệu ứng loading
+            
+            // Gọi hàm local, xử lý tức thì
+            const newChartData = _calculateWeeklyDataFromCache(startDate);
+            
+            // Vẽ lại biểu đồ
+            drawWeeklyTimeChart(newChartData, startDate);
+            
+            // Xóa hiệu ứng loading
+            setTimeout(() => {
+              dom.dashboard.timeChartDiv.style.opacity = 1;
+            }, 100); // Thêm delay nhỏ để mắt kịp nhìn thấy
+        };
+
+        const refreshData = () => {
+          if (isUserActionRunning) return;
+          google.script.run
+            .withSuccessHandler(renderUI)
+            .controllers_Main_getSystemStatus();
+          google.script.run
+            .withSuccessHandler((response) => renderLogs(response.logs))
+            .controllers_Main_getSystemLog();
+        };
+
+        const refreshDashboard = () => {
+          dashboardDataCache = null;
+          // weeklyChartCache = {}; // <-- BỎ
+          dashboardRendered = false;
+          preFetchDashboardData();
+        };
+
+        const runBackendAction = (
+          action,
+          args = [],
+          button = null,
+          loadingText = "Đang xử lý...",
+        ) => {
+          isUserActionRunning = true;
+          let originalButtonContent = "";
+          if (button) {
+            originalButtonContent = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = loadingText;
+          }
+          google.script.run
+            .withSuccessHandler((msg) => {
+              if (button) {
+                button.disabled = false;
+                button.innerHTML = originalButtonContent;
+              }
+              isUserActionRunning = false;
+              const message =
+                typeof msg === "object" && msg.message ? msg.message : msg;
+              showToast(message);
+
+              dashboardDataCache = null;
+              settingsDataCache = null;
+              // weeklyChartCache = {}; // <-- BỎ
+              dashboardRendered = false;
+
+              if (
+                document
+                  .getElementById("dashboard-content")
+                  .classList.contains("active")
+              )
+                preFetchDashboardData();
+              if (
+                document
+                  .getElementById("settings-content")
+                  .classList.contains("active")
+              )
+                preFetchSettingsData();
+
+              refreshData();
+
+              if (typeof msg === "object" && msg.newStatus) {
+                renderUI(msg.newStatus);
+              }
+            })
+            .withFailureHandler((err) => {
+              if (button) {
+                button.disabled = false;
+                button.innerHTML = originalButtonContent;
+              }
+              handleFailure(err);
+            })
+            [action](...args);
+        };
+
+        dom.initializeBtn.addEventListener("click", () => {
+          if (confirm("Bạn có chắc muốn bắt đầu khởi tạo hệ thống?")) {
+            runBackendAction(
+              "controllers_Main_initializeSystem",
+              [],
+              dom.initializeBtn,
+              "🚀 Đang khởi tạo...",
+            );
+          }
+        });
+
+        dom.manualSyncBtn.addEventListener("click", () =>
+          toggleModal(dom.syncOptionsModal, true),
+        );
+        dom.advancedBtn.addEventListener("click", () => {
+          const isProcessing = currentSystemStatus.systemState === "PROCESSING";
+          dom.advancedOptionsModal.querySelectorAll("li").forEach((li) => {
+            const option = li.dataset.option;
+            if (option !== "shutdown") {
+              li.style.pointerEvents = isProcessing ? "none" : "auto";
+              li.style.opacity = isProcessing ? "0.5" : "1";
+            }
+          });
+          toggleModal(dom.advancedOptionsModal, true);
+        });
+
+        [dom.syncOptionsModal, dom.advancedOptionsModal].forEach((modal) => {
+          modal.addEventListener(
+            "click",
+            (e) => e.target === modal && toggleModal(modal, false),
+          );
+        });
+
+        dom.syncOptionsModal.addEventListener("click", (e) => {
+          if (e.target.tagName !== "LI") return;
+          const option = e.target.dataset.option;
+          if (option === "custom") {
+            dom.syncDatePickerContainer.style.display = "block";
+            return;
+          }
+          toggleModal(dom.syncOptionsModal, false);
+          const syncDate = option === "today" ? null : "settings";
+          runBackendAction(
+            "controllers_Main_runIntelligentSync",
+            [syncDate],
+            dom.manualSyncBtn,
+            "🔄 Đang cập nhật...",
+          );
+        });
+
+        dom.runCustomSyncBtn.addEventListener("click", () => {
+          const customDate = dom.customSyncDateField.value;
+          if (!customDate) return showToast("Vui lòng chọn một ngày");
+          toggleModal(dom.syncOptionsModal, false);
+          dom.syncDatePickerContainer.style.display = "none";
+          runBackendAction(
+            "controllers_Main_runIntelligentSync",
+            [customDate],
+            dom.manualSyncBtn,
+            "🔄 Đang cập nhật...",
+          );
+        });
+
+        dom.advancedOptionsModal.addEventListener("click", (e) => {
+          if (e.target.tagName !== "LI") return;
+          const option = e.target.dataset.option;
+          toggleModal(dom.advancedOptionsModal, false);
+          switch (option) {
+            case "reset":
+              const choice = prompt(
+                "RESET:\nNhập '1' để Reset An toàn (chỉ tạo lại Calendar).\nNhập '2' để Reset Toàn bộ (xóa mọi dữ liệu).",
+              );
+              if (choice === "1" || choice === "2")
+                runBackendAction(
+                  "controllers_Main_resetSystem",
+                  [parseInt(choice)],
+                  dom.advancedBtn,
+                  "🔄 Đang reset...",
+                );
+              break;
+            case "shutdown":
+              if (
+                prompt(
+                  "CẢNH BÁO: Hành động này sẽ xóa mọi dữ liệu. Nhập 'DELETE' để xác nhận.",
+                ) === "DELETE"
+              ) {
+                runBackendAction(
+                  "controllers_Main_shutdownSystem",
+                  [],
+                  dom.advancedBtn,
+                  "🔴 Đang tắt...",
+                );
+              }
+              break;
+            case "repair":
+            case "backup":
+              google.script.run
+                .withSuccessHandler((msg) => {
+                  showToast(typeof msg === "object" ? msg.message : msg);
+                  if (
+                    option === "backup" &&
+                    typeof msg === "string" &&
+                    msg.startsWith("http")
+                  )
+                    window.open(msg, "_blank");
+                })
+                .withFailureHandler(handleFailure)
+                [
+                  option === "repair"
+                    ? "controllers_Main_repairCalendarLinks"
+                    : "controllers_Main_backupData"
+                ]();
+              break;
+          }
+        });
+
+        dom.autosyncToggle.addEventListener("change", (e) => {
+          google.script.run
+            .withSuccessHandler(showToast)
+            .withFailureHandler(handleFailure)
+            .controllers_Main_toggleAutoSync(e.target.checked);
+        });
+
+        dom.saveSettingsBtn.addEventListener("click", () => {
+          const settings = {};
+          Object.keys(dom.settingsInputs).forEach(
+            (key) => (settings[key] = dom.settingsInputs[key].value),
+          );
+          runBackendAction(
+            "controllers_Main_saveSettings",
+            [settings],
+            dom.saveSettingsBtn,
+            "💾 Đang lưu...",
+          );
+        });
+
+        dom.dashboard.prevWeekBtn.addEventListener("click", () => {
+          currentWeekStartDate.setDate(currentWeekStartDate.getDate() - 7);
+          fetchAndDrawWeeklyChart(currentWeekStartDate);
+        });
+        dom.dashboard.nextWeekBtn.addEventListener("click", () => {
+          currentWeekStartDate.setDate(currentWeekStartDate.getDate() + 7);
+          fetchAndDrawWeeklyChart(currentWeekStartDate);
+        });
+        dom.dashboard.todayBtn.addEventListener("click", () => {
+          currentWeekStartDate = getStartOfWeek(new Date());
+          fetchAndDrawWeeklyChart(currentWeekStartDate);
+        });
+
+        setInterval(() => {
+          if (isUserActionRunning) return;
+          const activeTab = document.querySelector(".tab-content.active").id;
+          if (activeTab === "controls-content") {
+            refreshData();
+          } else if (activeTab === "dashboard-content") {
+            refreshDashboard();
+          }
+        }, 15000);
+
+        refreshData();
+        preFetchSettingsData();
+        preFetchDashboardData();
+      });
+    </script>
+     
+  </body>
+</html>

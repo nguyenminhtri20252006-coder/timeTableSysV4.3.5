@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Check-in Môn học</title>
+    <script
+      type="text/javascript"
+      src="https://www.gstatic.com/charts/loader.js"
+    ></script>
+    <style>
+      :root {
+        --primary-color: #4285f4;
+        --background-color: #f5f5f5;
+        --card-background: #ffffff;
+        --text-color: #212121;
+        --text-light: #757575;
+        --success-color: #0f9d58;
+        --danger-color: #db4437;
+        --border-color: #e0e0e0;
+      }
+      body {
+        margin: 0;
+        padding: 20px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        background-color: var(--background-color);
+        color: var(--text-color);
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+      }
+      .container {
+        width: 100%;
+        max-width: 450px;
+        text-align: center;
+      }
+      .card {
+        background-color: var(--card-background);
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 15px;
+        box-shadow: 0 4px_12px rgba(0, 0, 0, 0.08);
+        text-align: left;
+        transition: opacity 0.3s; /* Hiệu ứng mờ */
+      }
+      .card.updating {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .main-card {
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeIn 0.5s forwards;
+      }
+      @keyframes fadeIn {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .title {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0 0 8px 0;
+        line-height: 1.3;
+      }
+      .subtitle {
+        font-size: 15px;
+        color: var(--text-light);
+        margin: 0;
+      }
+      .info-grid {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 8px;
+        margin-top: 20px;
+        font-size: 15px;
+      }
+      .label {
+        color: var(--text-light);
+      }
+      .value {
+        font-weight: 500;
+      }
+      #current-status {
+        padding: 5px 12px;
+        border-radius: 16px;
+        font-weight: 500;
+        color: white;
+        font-size: 13px;
+        display: inline-block;
+      }
+      .status-present {
+        background-color: var(--success-color);
+      }
+      .status-absent {
+        background-color: var(--danger-color);
+      }
+      .status-unknown {
+        background-color: var(--text-light);
+      }
+
+      .button-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .btn {
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        color: white;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .btn-success {
+        background-color: var(--success-color);
+      }
+      .btn-danger {
+        background-color: var(--danger-color);
+      }
+      #message-area {
+        margin-top: 15px;
+        font-weight: 500;
+        min-height: 20px;
+        font-size: 14px;
+        text-align: center;
+      }
+      .msg-success {
+        color: var(--success-color);
+      }
+      .msg-error {
+        color: var(--danger-color);
+      }
+      .loader {
+        margin: 50px auto;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid var(--primary-color);
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      .accordion-button {
+        background-color: #f1f3f4;
+        color: var(--text-color);
+        cursor: pointer;
+        padding: 15px;
+        width: 100%;
+        border: none;
+        text-align: left;
+        font-size: 16px;
+        font-weight: 500;
+        transition: background-color 0.2s;
+        border-radius: 8px;
+        margin-top: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .accordion-button:hover {
+        background-color: #e8eaed;
+      }
+      .accordion-button .icon {
+        transition: transform 0.3s;
+      }
+      .accordion-button.active .icon {
+        transform: rotate(180deg);
+      }
+      .accordion-panel {
+        padding: 0 15px;
+        background-color: white;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+      }
+      #chart_div {
+        width: 100%;
+        height: 250px;
+      }
+
+      .event-list-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 5px;
+        border-bottom: 1px solid var(--border-color);
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+      .event-list-item:last-child {
+        border-bottom: none;
+      }
+      .event-list-item:hover {
+        background-color: #f5f5f5;
+      }
+      .event-list-item.active {
+        background-color: #e8f0fe;
+        font-weight: 600;
+      }
+      .event-status-icon {
+        width: 24px;
+        text-align: center;
+        margin-right: 8px;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+      .event-date {
+        font-size: 14px;
+        line-height: 1.4;
+      }
+      .event-time {
+        color: var(--text-light);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loader" class="loader"></div>
+    <div id="main-content" class="container" style="display: none">
+      <div id="checkin-card" class="card main-card">
+        <h1 class="title" id="event-title">...</h1>
+        <p class="subtitle" id="event-time">...</p>
+        <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0" />
+        <div class="info-grid">
+          <div class="label">📍 Phòng:</div>
+          <div class="value" id="event-location">...</div>
+          <div class="label">📊 Trạng thái:</div>
+          <div class="value"><span id="current-status">...</span></div>
+        </div>
+        <div class="button-group">
+          <button id="btn-present" class="btn btn-success">✅ Có mặt</button>
+          <button id="btn-absent" class="btn btn-danger">⚪ Vắng mặt</button>
+        </div>
+        <div id="message-area"></div>
+      </div>
+
+      <div class="accordion">
+        <button class="accordion-button" id="stats-accordion">
+          <span>📊 Thống kê Chuyên cần</span>
+          <span class="icon">▼</span>
+        </button>
+        <div class="accordion-panel">
+          <div id="chart_div" style="margin: 15px 0"></div>
+        </div>
+
+        <button class="accordion-button" id="list-accordion">
+          <span>🗓️ Danh sách Buổi học</span>
+          <span class="icon">▼</span>
+        </button>
+        <div class="accordion-panel">
+          <div id="event-list-container" style="padding: 10px 0"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const initialEventHash = "<?!= eventHash ?>";
+      let currentEventHash = initialEventHash;
+      let subjectData = null;
+      let chartDrawn = false;
+      let chartsReady = false;
+
+      google.charts.load("current", { packages: ["corechart"] });
+      google.charts.setOnLoadCallback(() => {
+        chartsReady = true;
+      });
+
+      document.addEventListener("DOMContentLoaded", initializeApp);
+
+      function initializeApp() {
+        const dom = getDomElements();
+        addEventListeners(dom);
+
+        if (initialEventHash && initialEventHash !== "") {
+          loadInitialData(dom);
+        } else {
+          handleFailure(
+            { message: "Không tìm thấy mã định danh sự kiện trong URL." },
+            dom,
+          );
+        }
+      }
+
+      function getDomElements() {
+        return {
+          loader: document.getElementById("loader"),
+          mainContent: document.getElementById("main-content"),
+          checkinCard: document.getElementById("checkin-card"), // Nâng cấp
+          title: document.getElementById("event-title"),
+          time: document.getElementById("event-time"),
+          location: document.getElementById("event-location"),
+          status: document.getElementById("current-status"),
+          message: document.getElementById("message-area"),
+          btnPresent: document.getElementById("btn-present"),
+          btnAbsent: document.getElementById("btn-absent"),
+          chartDiv: document.getElementById("chart_div"),
+          eventListContainer: document.getElementById("event-list-container"),
+          accordions: document.querySelectorAll(".accordion-button"),
+        };
+      }
+
+      function addEventListeners(dom) {
+        dom.btnPresent.addEventListener("click", () =>
+          handleCheckinAction(true, dom),
+        );
+        dom.btnAbsent.addEventListener("click", () =>
+          handleCheckinAction(false, dom),
+        );
+
+        dom.accordions.forEach((button) => {
+          button.addEventListener("click", () => {
+            button.classList.toggle("active");
+            const panel = button.nextElementSibling;
+
+            if (
+              button.id === "stats-accordion" &&
+              button.classList.contains("active") &&
+              !chartDrawn
+            ) {
+              if (chartsReady && subjectData) {
+                renderStatsChart(dom);
+                chartDrawn = true;
+              } else {
+                dom.chartDiv.innerHTML = "Đang tải dữ liệu...";
+              }
+            }
+
+            if (panel.style.maxHeight) {
+              panel.style.maxHeight = null;
+              panel.style.padding = "0 15px";
+            } else {
+              panel.style.maxHeight = panel.scrollHeight + 30 + "px";
+              panel.style.padding = "15px";
+            }
+          });
+        });
+      }
+
+      function loadInitialData(dom) {
+        setLoading(true, dom);
+        google.script.run
+          .withSuccessHandler((response) => {
+            if (!response || response.error) {
+              handleFailure(
+                { message: response?.error || "Dữ liệu trả về không hợp lệ." },
+                dom,
+              );
+              return;
+            }
+            subjectData = response;
+            chartDrawn = false;
+            renderAll(dom);
+            setLoading(false, dom);
+          })
+          .withFailureHandler((err) => handleFailure(err, dom))
+          .controllers_Checkin_getSubjectDetails(initialEventHash);
+      }
+
+      // NÂNG CẤP: Logic điểm danh "lạc quan"
+      function handleCheckinAction(newStatus, dom) {
+        const originalStatus = subjectData.allEventsInSubject.find(
+          (e) => e.eventHash === currentEventHash,
+        ).daCheckIn;
+        if (originalStatus === newStatus) return; // Không làm gì nếu trạng thái không đổi
+
+        // 1. Cập nhật "giả định" và giao diện
+        updateLocalData(currentEventHash, newStatus);
+        renderAll(dom);
+        dom.checkinCard.classList.add("updating"); // Hiệu ứng mờ
+        showMessage("Đang cập nhật...", false, dom);
+
+        // 2. Gửi yêu cầu lên backend trong nền
+        google.script.run
+          .withSuccessHandler((response) => {
+            dom.checkinCard.classList.remove("updating"); // Bỏ hiệu ứng mờ
+            if (response.success) {
+              showMessage(response.message, false, dom);
+            } else {
+              // 3. Rollback nếu có lỗi
+              showMessage(response.message, true, dom);
+              updateLocalData(currentEventHash, originalStatus); // Trả lại trạng thái cũ
+              renderAll(dom);
+            }
+          })
+          .withFailureHandler((err) => {
+            dom.checkinCard.classList.remove("updating");
+            showMessage(err.message, true, dom);
+            updateLocalData(currentEventHash, originalStatus);
+            renderAll(dom);
+          })
+          .controllers_Checkin_setCheckinStatus(currentEventHash, newStatus);
+      }
+
+      function updateLocalData(hash, status) {
+        const event = subjectData.allEventsInSubject.find(
+          (e) => e.eventHash === hash,
+        );
+        if (event) event.daCheckIn = status;
+
+        // Tính toán lại thống kê
+        const stats = { present: 0, absent: 0, unchecked: 0, total: 0 };
+        subjectData.allEventsInSubject.forEach((e) => {
+          stats.total++;
+          if (e.daCheckIn === true) stats.present++;
+          else if (e.daCheckIn === false) stats.absent++;
+          else stats.unchecked++;
+        });
+        subjectData.stats = stats;
+        chartDrawn = false; // Yêu cầu vẽ lại chart
+      }
+
+      function renderAll(dom) {
+        if (!subjectData) return;
+        const currentEvent = subjectData.allEventsInSubject.find(
+          (e) => e.eventHash === currentEventHash,
+        );
+        renderCurrentEvent(currentEvent, dom);
+        renderEventList(subjectData.allEventsInSubject, dom);
+        // Vẽ lại chart nếu nó đang mở
+        if (
+          document
+            .getElementById("stats-accordion")
+            .classList.contains("active")
+        ) {
+          renderStatsChart(dom);
+          chartDrawn = true;
+        }
+      }
+
+      function renderCurrentEvent(event, dom) {
+        if (!event) return;
+        dom.title.textContent = event.TenMonHoc;
+        dom.location.textContent = `${event.TenPhong} (${event.TenCoSo})`;
+        const date = new Date(event.ThoiGianBD);
+        dom.time.textContent = `${date.toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+        })} - ${date.toLocaleDateString("vi-VN", {
+          weekday: "long",
+          day: "numeric",
+          month: "numeric",
+          year: "numeric",
+        })}`;
+        updateStatusUI(event.daCheckIn, dom);
+      }
+
+      function renderStatsChart(dom) {
+        const stats = subjectData.stats;
+        const data = google.visualization.arrayToDataTable([
+          ["Trạng thái", "Số buổi"],
+          ["Có mặt", stats.present],
+          ["Vắng mặt", stats.absent],
+          ["Chưa điểm danh", stats.unchecked],
+        ]);
+        const options = {
+          pieHole: 0.4,
+          colors: ["#0f9d58", "#db4437", "#757575"],
+          legend: { position: "bottom" },
+          chartArea: { left: 10, top: 10, width: "90%", height: "75%" },
+        };
+        const chart = new google.visualization.PieChart(dom.chartDiv);
+        chart.draw(data, options);
+      }
+
+      function renderEventList(events, dom) {
+        let html = "";
+        events.forEach((event) => {
+          const date = new Date(event.ThoiGianBD);
+          const dateString = date.toLocaleDateString("vi-VN", {
+            day: "2-digit",
+            month: "2-digit",
+          });
+          const dayString = date.toLocaleDateString("vi-VN", {
+            weekday: "short",
+          });
+          const timeString = date.toLocaleTimeString("vi-VN", {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+
+          // NÂNG CẤP: Thêm icon trạng thái
+          let statusIcon = "➖";
+          if (event.daCheckIn === true) statusIcon = "✅";
+          else if (event.daCheckIn === false) statusIcon = "⚪";
+
+          html += `
+                <div class="event-list-item ${
+                  event.eventHash === currentEventHash ? "active" : ""
+                }" data-hash="${event.eventHash}">
+                    <div class="event-status-icon">${statusIcon}</div>
+                    <div class="event-date">
+                        <div>${dateString} (${dayString})</div>
+                        <div class="event-time">${timeString} - Phòng ${
+            event.TenPhong
+          }</div>
+                    </div>
+                </div>
+              `;
+        });
+        dom.eventListContainer.innerHTML = html;
+
+        dom.eventListContainer
+          .querySelectorAll(".event-list-item")
+          .forEach((item) => {
+            item.addEventListener("click", (e) => handleEventSelection(e, dom));
+          });
+      }
+
+      function handleEventSelection(e, dom) {
+        const target = e.currentTarget;
+        const newHash = target.dataset.hash;
+        if (newHash === currentEventHash) return;
+        currentEventHash = newHash;
+        const newEvent = subjectData.allEventsInSubject.find(
+          (event) => event.eventHash === newHash,
+        );
+        renderCurrentEvent(newEvent, dom);
+        dom.eventListContainer
+          .querySelector(".active")
+          ?.classList.remove("active");
+        target.classList.add("active");
+      }
+
+      function updateStatusUI(status, dom) {
+        const statusSpan = dom.status;
+        if (status === true) {
+          statusSpan.textContent = "Đã điểm danh CÓ MẶT";
+          statusSpan.className = "status-present";
+        } else if (status === false) {
+          statusSpan.textContent = "Đã điểm danh VẮNG MẶT";
+          statusSpan.className = "status-absent";
+        } else {
+          statusSpan.textContent = "Chưa điểm danh";
+          statusSpan.className = "status-unknown";
+        }
+      }
+
+      function setLoading(isLoading, dom) {
+        dom.loader.style.display = isLoading ? "block" : "none";
+        dom.mainContent.style.display = isLoading ? "none" : "block";
+      }
+
+      function handleFailure(err, dom) {
+        showMessage(err.message, true, dom);
+        setLoading(false, dom);
+      }
+
+      function showMessage(text, isError = false, dom) {
+        dom.message.textContent = text;
+        dom.message.className = isError ? "msg-error" : "msg-success";
+      }
+    </script>
+  </body>
+</html>
