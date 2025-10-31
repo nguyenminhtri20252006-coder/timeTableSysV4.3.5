@@ -1004,48 +1004,48 @@
         // *** FIX: VIẾT LẠI HOÀN TOÀN LOGIC NÀY ***
         // Hàm mới: Tính toán dữ liệu tuần tại client TỪ CACHE
         const _calculateWeeklyDataFromCache = (startDate) => {
-            if (!dashboardDataCache || !dashboardDataCache.fullScheduleData) {
-                return [["Ngày", "Số buổi học"]];
-            }
-            
-            const allData = dashboardDataCache.fullScheduleData;
-            // Tên cột đã được rút gọn ở server (CN, T2, T3...)
-            const timeData = { "CN": 0, "T2": 0, "T3": 0, "T4": 0, "T5": 0, "T6": 0, "T7": 0 };
-            const start = new Date(startDate);
-            start.setHours(0, 0, 0, 0);
-            const end = new Date(start);
-            end.setDate(start.getDate() + 7); // Lấy 7 ngày
-            
-            const weekData = allData.filter(event => {
-                const eventDate = new Date(event.ThoiGianBD);
-                return eventDate >= start && eventDate < end;
-            });
+          if (!dashboardDataCache || !dashboardDataCache.fullScheduleData) {
+            return [["Ngày", "Số buổi học"]];
+          }
 
-            weekData.forEach((event) => {
-                // new Date(event.ThoiGianBD).getDay() trả về 0-6 (CN-T7)
-                const dayIndex = new Date(event.ThoiGianBD).getDay();
-                const dayKey = Object.keys(timeData)[dayIndex];
-                timeData[dayKey]++;
-            });
+          const allData = dashboardDataCache.fullScheduleData;
+          // Tên cột đã được rút gọn ở server (CN, T2, T3...)
+          const timeData = { CN: 0, T2: 0, T3: 0, T4: 0, T5: 0, T6: 0, T7: 0 };
+          const start = new Date(startDate);
+          start.setHours(0, 0, 0, 0);
+          const end = new Date(start);
+          end.setDate(start.getDate() + 7); // Lấy 7 ngày
 
-            return [["Ngày", "Số buổi học"], ...Object.entries(timeData)];
-        }
+          const weekData = allData.filter((event) => {
+            const eventDate = new Date(event.ThoiGianBD);
+            return eventDate >= start && eventDate < end;
+          });
+
+          weekData.forEach((event) => {
+            // new Date(event.ThoiGianBD).getDay() trả về 0-6 (CN-T7)
+            const dayIndex = new Date(event.ThoiGianBD).getDay();
+            const dayKey = Object.keys(timeData)[dayIndex];
+            timeData[dayKey]++;
+          });
+
+          return [["Ngày", "Số buổi học"], ...Object.entries(timeData)];
+        };
 
         // Hàm cũ: fetchAndDrawWeeklyChart
         // *** FIX: VIẾT LẠI ĐỂ DÙNG CACHE, KHÔNG GỌI SERVER ***
         const fetchAndDrawWeeklyChart = (startDate) => {
-            dom.dashboard.timeChartDiv.style.opacity = 0.5; // Hiệu ứng loading
-            
-            // Gọi hàm local, xử lý tức thì
-            const newChartData = _calculateWeeklyDataFromCache(startDate);
-            
-            // Vẽ lại biểu đồ
-            drawWeeklyTimeChart(newChartData, startDate);
-            
-            // Xóa hiệu ứng loading
-            setTimeout(() => {
-              dom.dashboard.timeChartDiv.style.opacity = 1;
-            }, 100); // Thêm delay nhỏ để mắt kịp nhìn thấy
+          dom.dashboard.timeChartDiv.style.opacity = 0.5; // Hiệu ứng loading
+
+          // Gọi hàm local, xử lý tức thì
+          const newChartData = _calculateWeeklyDataFromCache(startDate);
+
+          // Vẽ lại biểu đồ
+          drawWeeklyTimeChart(newChartData, startDate);
+
+          // Xóa hiệu ứng loading
+          setTimeout(() => {
+            dom.dashboard.timeChartDiv.style.opacity = 1;
+          }, 100); // Thêm delay nhỏ để mắt kịp nhìn thấy
         };
 
         const refreshData = () => {
