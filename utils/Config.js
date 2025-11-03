@@ -8,7 +8,13 @@
 // =====================================================================================
 // CẤU HÌNH KIỂM THỬ (MOCK API)
 // =====================================================================================
-const USE_MOCK_API = false; // Đặt là `true` để dùng dữ liệu giả, `false` để gọi API thật.
+/**
+ * @description Chọn nguồn lấy dữ liệu API.
+ * 1. "PRODUCTION": (Mặc định) Gọi API thật của LHU.
+ * 2. "EXTERNAL_MOCK": Gọi đến Mock API Server (Google Sheet) của bạn.
+ * 3. "INTERNAL_MOCK": Gọi hàm _getMockScheduleData() (dữ liệu hard-code) bên trong Api.js.
+ */
+const API_SOURCE_MODE = "EXTERNAL_MOCK";
 
 // =====================================================================================
 // KHÓA LƯU TRỮ TRÊN SCRIPT PROPERTIES
@@ -112,6 +118,10 @@ const DEFAULT_SETTINGS = {
 
 const API_URL =
   "https://tapi.lhu.edu.vn/calen/auth/XemLich_LichSinhVien";
+
+// Mock API: =========================================
+const MOCK_API_URL =
+  "https://script.google.com/macros/s/AKfycbw1fW8omg0I4x2Rd4GBOeybwWUBKAdUkdSl2PDKIdphKaveedGjUCPbVLVXmwZ8bVl1/exec";
 
 /**
  * @description Tên các hàm controller sẽ được gọi bởi trigger. Dùng hằng số

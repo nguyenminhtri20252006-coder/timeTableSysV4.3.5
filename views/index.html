@@ -574,10 +574,12 @@
             </div>
             <div class="form-group">
               <label>Thời điểm Đồng bộ Tự động</label>
-              <div style="display: flex; gap: 10px">
-                <input type="time" id="syncTime1" style="flex: 1" step="900" />
-                <input type="time" id="syncTime2" style="flex: 1" step="900" />
-                <input type="time" id="syncTime3" style="flex: 1" step="900" />
+              <!-- FIX: Đổi flex-direction thành column để xếp chồng trên mobile -->
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <!-- FIX: Xóa style="flex: 1" không cần thiết -->
+                <input type="time" id="syncTime1" step="900" />
+                <input type="time" id="syncTime2" step="900" />
+                <input type="time" id="syncTime3" step="900" />
               </div>
             </div>
             <div class="form-group">
@@ -972,7 +974,17 @@
             month: "2-digit",
           })}`;
 
-          const chartData = google.visualization.arrayToDataTable(data);
+          // *** FIX: Dùng DataTable tường minh để tránh lỗi "Unknown header" và "type string" ***
+          const dataTable = new google.visualization.DataTable();
+          dataTable.addColumn("string", "Ngày"); // Cột 0 là String
+          dataTable.addColumn("number", "Số buổi"); // Cột 1 là Number
+
+          // Chỉ thêm dòng nếu 'data' không rỗng
+          if (data && data.length > 0) {
+            dataTable.addRows(data);
+          }
+          // const chartData = google.visualization.arrayToDataTable(data); // <-- DÒNG GỐC BỊ LỖI
+
           const options = {
             legend: { position: "none" },
             vAxis: {
@@ -986,7 +998,7 @@
           const chart = new google.visualization.ColumnChart(
             dom.dashboard.timeChartDiv,
           );
-          chart.draw(chartData, options);
+          chart.draw(dataTable, options); // <-- Sửa thành dataTable
         };
 
         const drawLocationChart = (data) => {
@@ -1005,7 +1017,8 @@
         // Hàm mới: Tính toán dữ liệu tuần tại client TỪ CACHE
         const _calculateWeeklyDataFromCache = (startDate) => {
           if (!dashboardDataCache || !dashboardDataCache.fullScheduleData) {
-            return [["Ngày", "Số buổi học"]];
+            // *** FIX: Trả về mảng rỗng, không có header ***
+            return [];
           }
 
           const allData = dashboardDataCache.fullScheduleData;
@@ -1028,24 +1041,28 @@
             timeData[dayKey]++;
           });
 
-          return [["Ngày", "Số buổi học"], ...Object.entries(timeData)];
+          // *** FIX: Chỉ trả về DỮ LIỆU, không trả về HÀNG TIÊU ĐỀ ***
+          return Object.entries(timeData);
         };
 
         // Hàm cũ: fetchAndDrawWeeklyChart
         // *** FIX: VIẾT LẠI ĐỂ DÙNG CACHE, KHÔNG GỌI SERVER ***
+        // *** VÀ THÊM HIỆU ỨNG LOADER ***
         const fetchAndDrawWeeklyChart = (startDate) => {
-          dom.dashboard.timeChartDiv.style.opacity = 0.5; // Hiệu ứng loading
+          // *** FIX: Thêm hiệu ứng loader ***
+          const chartDiv = dom.dashboard.timeChartDiv;
+          // Xóa chart cũ và chèn loader
+          // (Thu nhỏ loader một chút cho phù hợp)
+          chartDiv.innerHTML =
+            '<div class="loader" style="margin: 40px auto; width: 40px; height: 40px; border-width: 4px;"></div>';
 
-          // Gọi hàm local, xử lý tức thì
-          const newChartData = _calculateWeeklyDataFromCache(startDate);
-
-          // Vẽ lại biểu đồ
-          drawWeeklyTimeChart(newChartData, startDate);
-
-          // Xóa hiệu ứng loading
+          // Dùng setTimeout để trình duyệt có thời gian render loader
           setTimeout(() => {
-            dom.dashboard.timeChartDiv.style.opacity = 1;
-          }, 100); // Thêm delay nhỏ để mắt kịp nhìn thấy
+            // Gọi hàm local, xử lý tức thì
+            const newChartData = _calculateWeeklyDataFromCache(startDate);
+            // Vẽ lại biểu đồ (hàm này sẽ tự xóa loader)
+            drawWeeklyTimeChart(newChartData, startDate);
+          }, 50); // Delay 50ms
         };
 
         const refreshData = () => {

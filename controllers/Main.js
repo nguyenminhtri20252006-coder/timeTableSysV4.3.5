@@ -477,6 +477,9 @@ function controllers_Main_getReportData() {
   // (Đảm bảo không có đối tượng Date nào được gửi về client)
   allData.forEach((event) => {
     event.ThoiGianBD = _sanitizeDates(event.ThoiGianBD);
+    // Đảm bảo các cột khác cũng được làm sạch nếu chúng là Date
+    event.ThoiGianKT = _sanitizeDates(event.ThoiGianKT);
+    event.lastUpdated = _sanitizeDates(event.lastUpdated);
   });
 
   // --- 1. LOGIC BÁO CÁO CHUYÊN CẦN ---

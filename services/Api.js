@@ -131,11 +131,23 @@ class ApiService {
    * @param {string} startDateIso - Ngày bắt đầu lấy dữ liệu (định dạng YYYY-MM-DD).
    * @returns {Object[]} Mảng các đối tượng sự kiện thô từ API.
    */
-  static fetchAllSchedulePages(startDateIso) {
-    // --- START: CODE SỬA LỖI & THÊM TÍNH NĂNG ---
-    if (USE_MOCK_API) {
-      Logger.log("ApiService: ĐANG SỬ DỤNG MOCK API DATA.");
-      return this._getMockScheduleData();
+ static fetchAllSchedulePages(startDateIso) {
+    // --- START: LOGIC CHỌN NGUỒN API ĐÃ CẬP NHẬT ---
+    let apiUrl = "";
+    switch(API_SOURCE_MODE) {
+      case "INTERNAL_MOCK":
+        Logger.log("ApiService: ĐANG SỬ DỤNG MOCK API NỘI BỘ (INTERNAL_MOCK).");
+        return this._getMockScheduleData(); // Trả về ngay lập tức
+      
+      case "EXTERNAL_MOCK":
+        Logger.log("ApiService: ĐANG SỬ DỤNG MOCK API BÊN NGOÀI (EXTERNAL_MOCK).");
+        apiUrl = MOCK_API_URL;
+        break;
+
+      default:
+        Logger.log("ApiService: Đang sử dụng API thật (PRODUCTION).");
+        apiUrl = API_URL;
+        break;
     }
     // --- END: CODE SỬA LỖI & THÊM TÍNH NĂNG ---
 
@@ -163,7 +175,8 @@ class ApiService {
         pageSize,
         startDateIso,
       );
-      const initialResponse = this._fetchWithRetry(API_URL, initialOptions);
+      // SỬA: Dùng biến apiUrl thay vì hằng số API_URL
+      const initialResponse = this._fetchWithRetry(apiUrl, initialOptions);
       const initialJson = JSON.parse(initialResponse.getContentText());
 
       if (!initialJson || !initialJson.data || initialJson.data.length < 3) {
@@ -188,7 +201,8 @@ class ApiService {
           pageSize,
           startDateIso,
         );
-        const pageResponse = this._fetchWithRetry(API_URL, pageOptions);
+        // SỬA: Dùng biến apiUrl thay vì hằng số API_URL
+        const pageResponse = this._fetchWithRetry(apiUrl, pageOptions);
         const pageJson = JSON.parse(pageResponse.getContentText());
         if (pageJson && pageJson.data && pageJson.data.length >= 3) {
           allEvents = allEvents.concat(pageJson.data[2]);

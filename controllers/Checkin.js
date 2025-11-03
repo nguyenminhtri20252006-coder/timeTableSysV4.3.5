@@ -102,7 +102,7 @@ function controllers_Checkin_getSubjectDetails(eventHash) {
       allEventsInSubject: safeAllEvents,
       stats: stats,
     };
-    Logger.log("getSubjectDetails: Hoàn tất, chuẩn bị trả về dữ liệu.");
+    Logger.log("getSubjectDetails: Hoàn tất, chuẩn bị trả về dữ liệu.");    
     return finalPayload;
   } catch (e) {
     Logger.log(
