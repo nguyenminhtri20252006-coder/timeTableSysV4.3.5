@@ -131,16 +131,18 @@ class ApiService {
    * @param {string} startDateIso - Ngày bắt đầu lấy dữ liệu (định dạng YYYY-MM-DD).
    * @returns {Object[]} Mảng các đối tượng sự kiện thô từ API.
    */
- static fetchAllSchedulePages(startDateIso) {
+  static fetchAllSchedulePages(startDateIso) {
     // --- START: LOGIC CHỌN NGUỒN API ĐÃ CẬP NHẬT ---
     let apiUrl = "";
-    switch(API_SOURCE_MODE) {
+    switch (API_SOURCE_MODE) {
       case "INTERNAL_MOCK":
         Logger.log("ApiService: ĐANG SỬ DỤNG MOCK API NỘI BỘ (INTERNAL_MOCK).");
         return this._getMockScheduleData(); // Trả về ngay lập tức
-      
+
       case "EXTERNAL_MOCK":
-        Logger.log("ApiService: ĐANG SỬ DỤNG MOCK API BÊN NGOÀI (EXTERNAL_MOCK).");
+        Logger.log(
+          "ApiService: ĐANG SỬ DỤNG MOCK API BÊN NGOÀI (EXTERNAL_MOCK).",
+        );
         apiUrl = MOCK_API_URL;
         break;
 
@@ -214,13 +216,20 @@ class ApiService {
       );
       const validEvents = allEvents.filter((event) => {
         const status = event.TinhTrang;
-        // Giữ lại các buổi học/thi hợp lệ và các buổi được xác định là "Báo nghỉ"
-        const validStatuses = [0, 4, 5, 10];
-        return validStatuses.includes(status) || event.calenType !== 2;
+
+        // Trạng thái hợp lệ (bao gồm cả lịch học và lịch nghỉ 1, 2)
+        // Chúng ta sẽ hardcode ở đây vì tôi không thấy file Config.js của LHU
+        const validStatuses = [0, 1, 2, 4, 5, 10];
+
+        // BỎ logic "|| event.calenType !== 2"
+        return validStatuses.includes(status);
       });
+      // ======================================================
+      // LOGIC SỬA KẾT THÚC TẠI ĐÂY
+      // ======================================================
 
       Logger.log(
-        `ApiService: Sau khi lọc, còn lại ${validEvents.length} sự kiện hợp lệ hoặc báo nghỉ để xử lý.`,
+        `ApiService: Sau khi lọc, còn lại ${validEvents.length} sự kiện hợp lệ để xử lý.`,
       );
       return validEvents;
     } catch (e) {

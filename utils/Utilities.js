@@ -25,6 +25,7 @@ function createEventHash(eventData) {
     eventData.TenCoSo,
     eventData.GiaoVien,
     eventData.Type,
+    eventData.TinhTrang,
   ];
 
   const stringToHash = coreProperties.join("|");

@@ -137,3 +137,4 @@ const HANDLER_FUNCTIONS = {
 const TRIGGER_INTERVAL_MINUTES = 15;
 const TIMEZONE = "Asia/Ho_Chi_Minh";
 const OFFICIAL_SCHEDULE_URL = "https://calen.lhu.edu.vn/xem-lich-sinh-vien";
+

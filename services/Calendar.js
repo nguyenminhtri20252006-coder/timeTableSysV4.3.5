@@ -78,7 +78,8 @@ Loại: ${loaiBuoi}
 
     const options = { description: description };
 
-    if (String(eventData.calenType) === "2") {
+    const offStatuses = [1, 2]; // Dùng số (Number) thay vì chuỗi (String) để an toàn
+    if (offStatuses.includes(eventData.TinhTrang)) {
       options.color = CalendarApp.EventColor.RED;
     }
 

@@ -20,7 +20,22 @@ class GeminiService {
       hour: "2-digit",
       minute: "2-digit",
     });
-    return `- ${event.TenMonHoc} (Phòng ${event.TenPhong}) lúc ${time} ngày ${day}.`;
+
+    // ======================================================
+    // LOGIC SỬA BẮT ĐẦU TỪ ĐÂY
+    // ======================================================
+    // Thêm một nhãn (tag) nếu đây là sự kiện "Báo nghỉ"
+    // để LLM có thể hiểu và diễn giải chính xác.
+    let statusTag = "";
+    const offStatuses = [1, 2]; // 1: Đã hủy, 2: Tạm nghỉ
+    if (offStatuses.includes(event.TinhTrang)) {
+      statusTag = "[LỊCH BÁO NGHỈ] ";
+    }
+    // ======================================================
+    // LOGIC SỬA KẾT THÚC TẠI ĐÂY
+    // ======================================================
+
+    return `- ${statusTag}${event.TenMonHoc} (Phòng ${event.TenPhong}) lúc ${time} ngày ${day}.`;
   }
 
   /**
@@ -146,6 +161,7 @@ class GeminiService {
           `Lỗi Gemini: Phản hồi không hợp lệ. Chi tiết: ${errorMessage}`,
           "ERROR",
           "Gemini",
+          section,
         );
         throw new Error(errorMessage);
       }
